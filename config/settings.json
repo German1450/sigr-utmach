@@ -1,0 +1,10 @@
+{
+  "sistema": "SIGR-UTMACH",
+  "version": "1.0.0",
+  "hora_apertura": 7,
+  "hora_cierre": 21,
+  "duracion_maxima_horas": 4,
+  "max_reservas_activas_por_usuario": 3,
+  "archivo_datos": "data/reservas.json",
+  "permitir_fines_de_semana": false
+}
