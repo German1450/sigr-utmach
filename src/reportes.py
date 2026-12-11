@@ -94,10 +94,20 @@ def generar_reporte_equipos(
 
 
 def formatear_reporte_csv(reporte: Dict) -> str:
-    lineas = ["id_recurso,nombre,reservas_activas,horas_ocupadas,tasa_ocupacion_pct"]
+    tipo = reporte.get("tipo", "recurso")
+    fecha_inicio = reporte.get("fecha_inicio") or "inicio"
+    fecha_fin = reporte.get("fecha_fin") or "fin"
+    lineas = [
+        f"# Reporte SIGR-UTMACH ({tipo}) | Rango: {fecha_inicio} a {fecha_fin}",
+        "id_recurso,nombre,reservas_activas,horas_ocupadas,tasa_ocupacion_pct",
+    ]
     for item in reporte.get("detalle", []):
         lineas.append(
             f"{item['id_recurso']},{item['nombre']},{item['reservas_activas']},"
             f"{item['horas_ocupadas']},{item['tasa_ocupacion_pct']}"
         )
+    lineas.append(
+        f"TOTAL,Resumen ({reporte.get('total_recursos', 0)} recursos),"
+        f"{reporte.get('activas', 0)},{reporte.get('horas_ocupadas', 0)},-"
+    )
     return "\n".join(lineas)
