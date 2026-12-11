@@ -3,14 +3,22 @@
 NOTA: Contiene duplicación controlada entre generar_reporte_laboratorios y
 generar_reporte_equipos para análisis estático en AD7 y refactorización en AD8.
 """
-from typing import Dict, List
+from typing import Dict, List, Optional
 from src.repositorio import RepositorioReservas
 
 
-def generar_reporte_laboratorios(repo: RepositorioReservas) -> Dict:
+def generar_reporte_laboratorios(
+    repo: RepositorioReservas,
+    fecha_inicio: Optional[str] = None,
+    fecha_fin: Optional[str] = None,
+) -> Dict:
     recursos_filtrados = [r for r in repo.listar_recursos() if r.tipo == "laboratorio"]
     ids_validos = {r.id_recurso for r in recursos_filtrados}
     reservas_totales = [res for res in repo.listar_reservas() if res.id_recurso in ids_validos]
+    if fecha_inicio:
+        reservas_totales = [res for res in reservas_totales if res.fecha >= fecha_inicio]
+    if fecha_fin:
+        reservas_totales = [res for res in reservas_totales if res.fecha <= fecha_fin]
     reservas_activas = [res for res in reservas_totales if res.estado == "activa"]
     reservas_canceladas = [res for res in reservas_totales if res.estado == "cancelada"]
 
@@ -31,6 +39,8 @@ def generar_reporte_laboratorios(repo: RepositorioReservas) -> Dict:
 
     return {
         "tipo": "laboratorio",
+        "fecha_inicio": fecha_inicio,
+        "fecha_fin": fecha_fin,
         "total_recursos": len(recursos_filtrados),
         "total_reservas": len(reservas_totales),
         "activas": len(reservas_activas),
@@ -40,10 +50,18 @@ def generar_reporte_laboratorios(repo: RepositorioReservas) -> Dict:
     }
 
 
-def generar_reporte_equipos(repo: RepositorioReservas) -> Dict:
+def generar_reporte_equipos(
+    repo: RepositorioReservas,
+    fecha_inicio: Optional[str] = None,
+    fecha_fin: Optional[str] = None,
+) -> Dict:
     recursos_filtrados = [r for r in repo.listar_recursos() if r.tipo == "equipo"]
     ids_validos = {r.id_recurso for r in recursos_filtrados}
     reservas_totales = [res for res in repo.listar_reservas() if res.id_recurso in ids_validos]
+    if fecha_inicio:
+        reservas_totales = [res for res in reservas_totales if res.fecha >= fecha_inicio]
+    if fecha_fin:
+        reservas_totales = [res for res in reservas_totales if res.fecha <= fecha_fin]
     reservas_activas = [res for res in reservas_totales if res.estado == "activa"]
     reservas_canceladas = [res for res in reservas_totales if res.estado == "cancelada"]
 
@@ -64,6 +82,8 @@ def generar_reporte_equipos(repo: RepositorioReservas) -> Dict:
 
     return {
         "tipo": "equipo",
+        "fecha_inicio": fecha_inicio,
+        "fecha_fin": fecha_fin,
         "total_recursos": len(recursos_filtrados),
         "total_reservas": len(reservas_totales),
         "activas": len(reservas_activas),
