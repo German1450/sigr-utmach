@@ -50,7 +50,7 @@ class RepositorioReservas:
             }
             self.ruta_archivo.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
             return True
-        except Exception:  # Manejo genérico silencioso (hallazgo para AD7/AD8)
+        except OSError:
             return False
 
     def cargar_json(self) -> bool:
@@ -62,5 +62,5 @@ class RepositorioReservas:
             self.recursos = {r["id_recurso"]: Recurso(**r) for r in raw.get("recursos", [])}
             self.reservas = {res["id_reserva"]: Reserva(**res) for res in raw.get("reservas", [])}
             return True
-        except Exception:
+        except (OSError, json.JSONDecodeError, KeyError, TypeError):
             return False

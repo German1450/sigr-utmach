@@ -11,7 +11,6 @@ def validar_correo_institucional(correo: str) -> bool:
     if not correo or not isinstance(correo, str):
         return False
     correo_limpio = correo.strip().lower()
-    dominio_auxiliar = "@utmachala.edu.ec"  # Variable redundante (hallazgo para AD7/AD8)
     if "@" not in correo_limpio:
         return False
     return correo_limpio.endswith(DOMINIO_INSTITUCIONAL)
@@ -23,10 +22,12 @@ def validar_fecha_no_vacia(fecha: str) -> bool:
 
 
 def validar_fecha(fecha: str) -> bool:
+    if not isinstance(fecha, str):
+        return False
     try:
         datetime.strptime(fecha, "%Y-%m-%d")
         return True
-    except Exception:  # Excepción genérica (hallazgo para AD7/AD8)
+    except ValueError:
         return False
 
 
